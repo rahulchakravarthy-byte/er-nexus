@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import erNexusMark from "./assets/er-nexus-mark.svg";
+
 import {
   BrowserRouter,
   Routes,
@@ -1905,13 +1907,13 @@ const [isDarkMode, setIsDarkMode] = useState(() => {
             <X size={20} />
           </button>
 
-          <img
-            src="/er-nexus-mark.svg?v=2"
-            alt="ER Nexus medical mark"
-            className="mb-2.5 h-12 w-12 shrink-0 object-contain"
-            width="48"
-            height="48"
-          />
+         <img
+  src={erNexusMark}
+  alt="ER Nexus medical mark"
+  className="mb-2.5 h-12 w-12 shrink-0 object-contain"
+  width="48"
+  height="48"
+/>
 
           <h1 className="text-[22px] font-extrabold leading-none tracking-tight text-white">
             ER <span className="text-teal-300">Nexus</span>
