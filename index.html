@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta name="theme-color" content="#090d18" />
+
+    <meta
+      name="description"
+      content="ER Nexus — Emergency Command. A modern emergency department management dashboard."
+    />
+
+    <title>ER Nexus | Emergency Command</title>
+
+    <!-- Apply the saved theme before React renders -->
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem("er-nexus-theme");
+
+          // Dark mode is the default.
+          // Light mode is applied only if the user previously selected it.
+          if (savedTheme === "light") {
+            document.documentElement.classList.remove("dark");
+          } else {
+            document.documentElement.classList.add("dark");
+          }
+        } catch (error) {
+          // Fall back to dark mode if localStorage is unavailable.
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+
+   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
