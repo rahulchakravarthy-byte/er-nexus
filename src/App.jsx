@@ -2226,8 +2226,8 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <AppLayout />
-    </BrowserRouter>
+    <BrowserRouter basename="/er-nexus">
+  <App />
+</BrowserRouter>
   );
 }
