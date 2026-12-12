@@ -573,34 +573,6 @@ function AddTriageModal({ patients, cases, onClose, onSave }) {
             </p>
           )}
 
-          <section className="border-t border-slate-100 pt-5 dark:border-slate-700">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Assessment History</h3>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Timestamped record of saved assessments and reassessments.</p>
-              </div>
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">{(selectedCase.assessmentHistory || []).length} entries</span>
-            </div>
-            {(selectedCase.assessmentHistory || []).length ? (
-              <div className="relative space-y-3 border-l-2 border-teal-100 pl-4 dark:border-teal-900">
-                {[...(selectedCase.assessmentHistory || [])].reverse().map((entry, index) => (
-                  <div key={`${entry.timestamp || index}-${index}`} className="relative rounded-xl border border-slate-100 p-3 dark:border-slate-700">
-                    <span className="absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white bg-teal-500 dark:border-[#142630]" />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-800 dark:text-white">{entry.kind || "Assessment"}</p>
-                      <time className="text-[10px] text-slate-400">{entry.timestamp ? new Date(entry.timestamp).toLocaleString() : "Timestamp unavailable"}</time>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{entry.priority || "—"} priority · {entry.status || "—"} · {entry.department || "No department"}</p>
-                    {entry.assignedPractitionerName && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Practitioner: {entry.assignedPractitionerName}</p>}
-                    {entry.complaint && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{entry.complaint}</p>}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-700">No saved assessment history yet. Saving this assessment will create the first timeline entry.</p>
-            )}
-          </section>
-
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-700 sm:flex-row sm:justify-end">
             <button
               type="button"
@@ -919,6 +891,34 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
                 </select>
               </FormField>
             </div>
+          </section>
+
+          <section className="border-t border-slate-100 pt-5 dark:border-slate-700">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Assessment History</h3>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Timestamped record of saved assessments and reassessments.</p>
+              </div>
+              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">{(selectedCase.assessmentHistory || []).length} entries</span>
+            </div>
+            {(selectedCase.assessmentHistory || []).length ? (
+              <div className="relative space-y-3 border-l-2 border-teal-100 pl-4 dark:border-teal-900">
+                {[...(selectedCase.assessmentHistory || [])].reverse().map((entry, index) => (
+                  <div key={`${entry.timestamp || index}-${index}`} className="relative rounded-xl border border-slate-100 p-3 dark:border-slate-700">
+                    <span className="absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white bg-teal-500 dark:border-[#142630]" />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-slate-800 dark:text-white">{entry.kind || "Assessment"}</p>
+                      <time className="text-[10px] text-slate-400">{entry.timestamp ? new Date(entry.timestamp).toLocaleString() : "Timestamp unavailable"}</time>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{entry.priority || "—"} priority · {entry.status || "—"} · {entry.department || "No department"}</p>
+                    {entry.assignedPractitionerName && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Practitioner: {entry.assignedPractitionerName}</p>}
+                    {entry.complaint && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{entry.complaint}</p>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-700">No saved assessment history yet. Saving this assessment will create the first timeline entry.</p>
+            )}
           </section>
 
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-700 sm:flex-row sm:justify-end">
