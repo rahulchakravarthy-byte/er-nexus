@@ -272,7 +272,11 @@ function getGlobalSearchResults(searchTerm) {
         item.status,
       ].join(" "),
     (item) => {
-      const patient = patients.find((person) => person.id === item.patientId || person.identityNumber === item.patientId);
+      const patient = patients.find(
+        (person) =>
+          person.id === item.patientId ||
+          person.identityNumber === item.patientId,
+      );
       return {
         title: item.patient || item.patientName || "Triage Case",
         subtitle: `${item.id || "No Case ID"} · ${item.priority || "No Priority"}`,
@@ -1190,18 +1194,35 @@ function Dashboard() {
               {activities.map((activity) => {
                 const Icon = getActivityIcon(activity);
                 const path = getNotificationPath(activity);
-                const activityType = `${activity.entityType || ""} ${activity.type || ""}`.toLowerCase();
-                const linkedPatient = patients.find((person) =>
-                  (activity.patientId && (person.id === activity.patientId || person.identityNumber === activity.patientId)) ||
-                  (activityType.includes("patient") && activity.entityId && (person.id === activity.entityId || person.identityNumber === activity.entityId))
+                const activityType =
+                  `${activity.entityType || ""} ${activity.type || ""}`.toLowerCase();
+                const linkedPatient = patients.find(
+                  (person) =>
+                    (activity.patientId &&
+                      (person.id === activity.patientId ||
+                        person.identityNumber === activity.patientId)) ||
+                    (activityType.includes("patient") &&
+                      activity.entityId &&
+                      (person.id === activity.entityId ||
+                        person.identityNumber === activity.entityId)),
                 );
-                const linkedStaff = staff.find((person) =>
-                  (activity.staffId && (person.id === activity.staffId || person.identityNumber === activity.staffId)) ||
-                  (activity.practitionerId && (person.id === activity.practitionerId || person.identityNumber === activity.practitionerId)) ||
-                  (activityType.includes("staff") && activity.entityId && (person.id === activity.entityId || person.identityNumber === activity.entityId))
+                const linkedStaff = staff.find(
+                  (person) =>
+                    (activity.staffId &&
+                      (person.id === activity.staffId ||
+                        person.identityNumber === activity.staffId)) ||
+                    (activity.practitionerId &&
+                      (person.id === activity.practitionerId ||
+                        person.identityNumber === activity.practitionerId)) ||
+                    (activityType.includes("staff") &&
+                      activity.entityId &&
+                      (person.id === activity.entityId ||
+                        person.identityNumber === activity.entityId)),
                 );
-                const activityPhoto = linkedPatient?.profilePicture || linkedStaff?.photo || "";
-                const activityPersonName = linkedPatient?.name || linkedStaff?.name || "";
+                const activityPhoto =
+                  linkedPatient?.profilePicture || linkedStaff?.photo || "";
+                const activityPersonName =
+                  linkedPatient?.name || linkedStaff?.name || "";
 
                 return (
                   <button
@@ -1213,7 +1234,14 @@ function Dashboard() {
                       className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 ${getActivityStyle(activity)} dark:border-slate-700`}
                     >
                       {activityPhoto ? (
-                        <img src={activityPhoto} alt={`${activityPersonName} profile`} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                        <img
+                          src={activityPhoto}
+                          alt={`${activityPersonName} profile`}
+                          className="h-full w-full object-cover"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
                       ) : (
                         <Icon size={16} />
                       )}
@@ -1381,7 +1409,10 @@ function SettingsPage() {
 
   const handleReset = () => {
     const confirmed = window.confirm(
-      "Are you sure you want to reset ER Nexus demo data?\n\nAll custom patients, triage records, staff changes, bed changes and activity history will be removed.\n\nThe application will reload its original demo data.",
+      "Are you sure you want to reset ER Nexus demo data?\n\n" +
+        "All custom patients, triage records, staff changes, bed changes " +
+        "and activity history will be removed.\n\n" +
+        "The application will reload its original demo data.",
     );
 
     if (!confirmed) return;
@@ -1393,14 +1424,15 @@ function SettingsPage() {
         localStorage.removeItem(key);
       });
 
-      window.location.reload();
+      // Return to the GitHub Pages application root.
+      // This avoids reloading the unsupported /settings URL.
+      window.location.replace(import.meta.env.BASE_URL);
     } catch (error) {
       console.error("Demo data reset failed:", error);
       setResetting(false);
       window.alert("Unable to reset demo data. Please try again.");
     }
   };
-
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
@@ -1735,9 +1767,9 @@ function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-const [isDarkMode, setIsDarkMode] = useState(() => {
-  return localStorage.getItem("er-nexus-theme") !== "light";
-});
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem("er-nexus-theme") !== "light";
+  });
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -1769,14 +1801,11 @@ const [isDarkMode, setIsDarkMode] = useState(() => {
 
   // Apply theme
 
- useEffect(() => {
-  document.documentElement.classList.toggle("dark", isDarkMode);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode);
 
-  localStorage.setItem(
-    "er-nexus-theme",
-    isDarkMode ? "dark" : "light"
-  );
-}, [isDarkMode]);
+    localStorage.setItem("er-nexus-theme", isDarkMode ? "dark" : "light");
+  }, [isDarkMode]);
 
   // Close menus when route changes
 
@@ -1907,13 +1936,13 @@ const [isDarkMode, setIsDarkMode] = useState(() => {
             <X size={20} />
           </button>
 
-         <img
-  src={erNexusMark}
-  alt="ER Nexus medical mark"
-  className="mb-2.5 h-12 w-12 shrink-0 object-contain"
-  width="48"
-  height="48"
-/>
+          <img
+            src={erNexusMark}
+            alt="ER Nexus medical mark"
+            className="mb-2.5 h-12 w-12 shrink-0 object-contain"
+            width="48"
+            height="48"
+          />
 
           <h1 className="text-[22px] font-extrabold leading-none tracking-tight text-white">
             ER <span className="text-teal-300">Nexus</span>
@@ -2075,7 +2104,14 @@ const [isDarkMode, setIsDarkMode] = useState(() => {
                           >
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-teal-50 text-teal-700 dark:border-slate-700 dark:bg-teal-500/10 dark:text-teal-300">
                               {result.image ? (
-                                <img src={result.image} alt={`${result.title} profile`} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                                <img
+                                  src={result.image}
+                                  alt={`${result.title} profile`}
+                                  className="h-full w-full object-cover"
+                                  onError={(event) => {
+                                    event.currentTarget.style.display = "none";
+                                  }}
+                                />
                               ) : (
                                 <Icon size={18} />
                               )}
@@ -2229,7 +2265,7 @@ export default function App() {
 
   return (
     <BrowserRouter basename="/er-nexus">
-  <AppLayout />
-</BrowserRouter>
+      <AppLayout />
+    </BrowserRouter>
   );
 }
