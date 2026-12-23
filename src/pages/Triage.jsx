@@ -193,26 +193,47 @@ function loadPatients() {
 }
 
 function ProfileAvatar({ src, name, size = "md", tone = "teal" }) {
-  const dimensions = size === "lg" ? "h-14 w-14" : size === "sm" ? "h-8 w-8" : "h-10 w-10";
-  const fallback = tone === "blue"
-    ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
-    : "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300";
-  const initials = String(name || "?").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const dimensions =
+    size === "lg" ? "h-14 w-14" : size === "sm" ? "h-8 w-8" : "h-10 w-10";
+  const fallback =
+    tone === "blue"
+      ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
+      : "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300";
+  const initials = String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
-    <div className={`flex ${dimensions} shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 ${fallback} dark:border-slate-700`}>
+    <div
+      className={`flex ${dimensions} shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 ${fallback} dark:border-slate-700`}
+    >
       {src ? (
-        <img src={src} alt={`${name || "Profile"} profile`} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+        <img
+          src={src}
+          alt={`${name || "Profile"} profile`}
+          className="h-full w-full object-cover"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+        />
       ) : (
-        <span className="text-xs font-bold">{initials || <UserRound size={17} />}</span>
+        <span className="text-xs font-bold">
+          {initials || <UserRound size={17} />}
+        </span>
       )}
     </div>
   );
 }
 
 function getLinkedPatient(patients, item) {
-  return patients.find((patient) =>
-    patient.id === item?.patientId || patient.identityNumber === item?.patientId
+  return patients.find(
+    (patient) =>
+      patient.id === item?.patientId ||
+      patient.identityNumber === item?.patientId,
   );
 }
 
@@ -242,10 +263,14 @@ function getCaseWaitMinutes(item, now = Date.now()) {
 
   // Legacy demo records have no creation timestamp. Use their saved waitTime
   // estimate rather than pretending an old arrival-time string happened today.
-  const legacyWait = String(item.waitTime || "").match(/(\d+(?:\.\d+)?)\s*(h|hr|hours?|m|min|minutes?)/i);
+  const legacyWait = String(item.waitTime || "").match(
+    /(\d+(?:\.\d+)?)\s*(h|hr|hours?|m|min|minutes?)/i,
+  );
   if (!legacyWait) return 0;
   const amount = Number(legacyWait[1]);
-  return /h|hr|hour/i.test(legacyWait[2]) ? Math.round(amount * 60) : Math.round(amount);
+  return /h|hr|hour/i.test(legacyWait[2])
+    ? Math.round(amount * 60)
+    : Math.round(amount);
 }
 
 function formatWaitTime(minutes) {
@@ -466,7 +491,11 @@ function AddTriageModal({ patients, cases, onClose, onSave }) {
           {selectedPatient && (
             <div className="rounded-xl border border-teal-200 bg-teal-50 p-4 dark:border-teal-900/50 dark:bg-teal-500/10">
               <div className="mb-3 flex items-center gap-3">
-                <ProfileAvatar src={selectedPatient.profilePicture} name={selectedPatient.name} size="lg" />
+                <ProfileAvatar
+                  src={selectedPatient.profilePicture}
+                  name={selectedPatient.name}
+                  size="lg"
+                />
 
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">
@@ -636,8 +665,10 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
     onSave(form, true);
   };
 
-  const practitioners = staff.filter((person) =>
-    ["Doctor", "Surgeon"].includes(person.role) && person.availability !== "Off Duty"
+  const practitioners = staff.filter(
+    (person) =>
+      ["Doctor", "Surgeon"].includes(person.role) &&
+      person.availability !== "Off Duty",
   );
 
   return (
@@ -679,7 +710,11 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
             </h3>
 
             <div className="mb-4 flex items-center gap-3 rounded-xl bg-teal-50 p-4 dark:bg-teal-500/10">
-              <ProfileAvatar src={patient?.profilePicture} name={patient?.name || form.patient} size="lg" />
+              <ProfileAvatar
+                src={patient?.profilePicture}
+                name={patient?.name || form.patient}
+                size="lg"
+              />
               <div className="min-w-0">
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
                   {patient?.name || form.patient}
@@ -690,7 +725,8 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Patient details and profile picture are linked to the Patient Registry.
+                  Patient details and profile picture are linked to the Patient
+                  Registry.
                 </p>
               </div>
             </div>
@@ -753,7 +789,9 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
                   className={inputClass}
                   value={form.assignedPractitionerId || ""}
                   onChange={(event) => {
-                    const person = practitioners.find((entry) => entry.id === event.target.value);
+                    const person = practitioners.find(
+                      (entry) => entry.id === event.target.value,
+                    );
                     setForm((previous) => ({
                       ...previous,
                       assignedPractitionerId: person?.id || "",
@@ -764,25 +802,43 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
                   <option value="">Unassigned</option>
                   {practitioners.map((person) => (
                     <option key={person.id} value={person.id}>
-                      {person.name} · {person.identityNumber || person.id} · {person.department}
+                      {person.name} · {person.identityNumber || person.id} ·{" "}
+                      {person.department}
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-400">Only practitioners not marked Off Duty are listed.</p>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Only practitioners not marked Off Duty are listed.
+                </p>
               </FormField>
 
-              {form.assignedPractitionerId && (() => {
-                const selectedPractitioner = staff.find((person) => person.id === form.assignedPractitionerId || person.identityNumber === form.assignedPractitionerId);
-                return selectedPractitioner ? (
-                  <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-500/10 sm:col-span-2">
-                    <ProfileAvatar src={selectedPractitioner.photo} name={selectedPractitioner.name} tone="blue" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 dark:text-white">{selectedPractitioner.name}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{selectedPractitioner.identityNumber || selectedPractitioner.id} · {selectedPractitioner.role}</p>
+              {form.assignedPractitionerId &&
+                (() => {
+                  const selectedPractitioner = staff.find(
+                    (person) =>
+                      person.id === form.assignedPractitionerId ||
+                      person.identityNumber === form.assignedPractitionerId,
+                  );
+                  return selectedPractitioner ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-500/10 sm:col-span-2">
+                      <ProfileAvatar
+                        src={selectedPractitioner.photo}
+                        name={selectedPractitioner.name}
+                        tone="blue"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                          {selectedPractitioner.name}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {selectedPractitioner.identityNumber ||
+                            selectedPractitioner.id}{" "}
+                          · {selectedPractitioner.role}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ) : null;
-              })()}
+                  ) : null;
+                })()}
 
               <FormField label="Triage Notes">
                 <textarea
@@ -896,28 +952,59 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
           <section className="border-t border-slate-100 pt-5 dark:border-slate-700">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Assessment History</h3>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Timestamped record of saved assessments and reassessments.</p>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Assessment History
+                </h3>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Timestamped record of saved assessments and reassessments.
+                </p>
               </div>
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">{(selectedCase.assessmentHistory || []).length} entries</span>
+              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+                {(selectedCase.assessmentHistory || []).length} entries
+              </span>
             </div>
             {(selectedCase.assessmentHistory || []).length ? (
               <div className="relative space-y-3 border-l-2 border-teal-100 pl-4 dark:border-teal-900">
-                {[...(selectedCase.assessmentHistory || [])].reverse().map((entry, index) => (
-                  <div key={`${entry.timestamp || index}-${index}`} className="relative rounded-xl border border-slate-100 p-3 dark:border-slate-700">
-                    <span className="absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white bg-teal-500 dark:border-[#142630]" />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-800 dark:text-white">{entry.kind || "Assessment"}</p>
-                      <time className="text-[10px] text-slate-400">{entry.timestamp ? new Date(entry.timestamp).toLocaleString() : "Timestamp unavailable"}</time>
+                {[...(selectedCase.assessmentHistory || [])]
+                  .reverse()
+                  .map((entry, index) => (
+                    <div
+                      key={`${entry.timestamp || index}-${index}`}
+                      className="relative rounded-xl border border-slate-100 p-3 dark:border-slate-700"
+                    >
+                      <span className="absolute -left-[22px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white bg-teal-500 dark:border-[#142630]" />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs font-bold text-slate-800 dark:text-white">
+                          {entry.kind || "Assessment"}
+                        </p>
+                        <time className="text-[10px] text-slate-400">
+                          {entry.timestamp
+                            ? new Date(entry.timestamp).toLocaleString()
+                            : "Timestamp unavailable"}
+                        </time>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {entry.priority || "—"} priority · {entry.status || "—"}{" "}
+                        · {entry.department || "No department"}
+                      </p>
+                      {entry.assignedPractitionerName && (
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          Practitioner: {entry.assignedPractitionerName}
+                        </p>
+                      )}
+                      {entry.complaint && (
+                        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+                          {entry.complaint}
+                        </p>
+                      )}
                     </div>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{entry.priority || "—"} priority · {entry.status || "—"} · {entry.department || "No department"}</p>
-                    {entry.assignedPractitionerName && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Practitioner: {entry.assignedPractitionerName}</p>}
-                    {entry.complaint && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{entry.complaint}</p>}
-                  </div>
-                ))}
+                  ))}
               </div>
             ) : (
-              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-700">No saved assessment history yet. Saving this assessment will create the first timeline entry.</p>
+              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500 dark:border-slate-700">
+                No saved assessment history yet. Saving this assessment will
+                create the first timeline entry.
+              </p>
             )}
           </section>
 
@@ -956,7 +1043,14 @@ function ReviewModal({ selectedCase, patient, staff, onClose, onSave }) {
    CLICKABLE METRIC DETAILS
 -------------------------------------------------- */
 
-function InteractiveMetricCard({ title, value, description, icon: Icon, tone, onClick }) {
+function InteractiveMetricCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  tone,
+  onClick,
+}) {
   const tones = {
     blue: "bg-blue-500/10 text-blue-400",
     red: "bg-rose-500/10 text-rose-400",
@@ -971,36 +1065,75 @@ function InteractiveMetricCard({ title, value, description, icon: Icon, tone, on
       aria-label={`View details for ${title}`}
     >
       <div className="flex items-center gap-4">
-        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${tones[tone] || tones.blue}`}>
+        <div
+          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${tones[tone] || tones.blue}`}
+        >
           <Icon size={24} />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
-          <p className="mt-1 font-heading text-3xl font-extrabold text-slate-900 dark:text-white">{value}</p>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {title}
+          </p>
+          <p className="mt-1 font-heading text-3xl font-extrabold text-slate-900 dark:text-white">
+            {value}
+          </p>
           <p className="mt-1 text-xs text-slate-400">{description}</p>
         </div>
-        <Eye size={17} className="ml-auto shrink-0 text-slate-300 transition group-hover:text-teal-500" />
+        <Eye
+          size={17}
+          className="ml-auto shrink-0 text-slate-300 transition group-hover:text-teal-500"
+        />
       </div>
     </button>
   );
 }
 
-function MetricDetailsModal({ type, cases, practitioners, patients, onClose, onReview }) {
+function MetricDetailsModal({
+  type,
+  cases,
+  practitioners,
+  patients,
+  onClose,
+  onReview,
+}) {
   const isPractitioners = type === "practitioners";
-  const title = type === "longWait" ? "Long Waiting Cases" : type === "activeWait" ? "Active Triage Cases" : "Available Practitioners";
+  const title =
+    type === "longWait"
+      ? "Long Waiting Cases"
+      : type === "activeWait"
+        ? "Active Triage Cases"
+        : "Available Practitioners";
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#142630]">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5 dark:border-slate-700 sm:px-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-teal-600 dark:text-teal-400">ER Nexus · Triage Overview</p>
-            <h2 className="mt-1 font-heading text-xl font-bold text-slate-900 dark:text-white">{title}</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-teal-600 dark:text-teal-400">
+              ER Nexus · Triage Overview
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-bold text-slate-900 dark:text-white">
+              {title}
+            </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {isPractitioners ? `${practitioners.length} practitioners currently not marked Off Duty` : `${cases.length} ${cases.length === 1 ? "case" : "cases"} in this view`}
+              {isPractitioners
+                ? `${practitioners.length} practitioners currently not marked Off Duty`
+                : `${cases.length} ${cases.length === 1 ? "case" : "cases"} in this view`}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close details" className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"><X size={20} /></button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close details"
+            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         <div className="overflow-y-auto p-4 sm:p-6">
@@ -1008,48 +1141,93 @@ function MetricDetailsModal({ type, cases, practitioners, patients, onClose, onR
             practitioners.length ? (
               <div className="space-y-3">
                 {practitioners.map((person) => (
-                  <div key={person.id} className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-700 sm:flex-row sm:items-center">
-                    <ProfileAvatar src={person.photo} name={person.name} tone="blue" />
+                  <div
+                    key={person.id}
+                    className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-700 sm:flex-row sm:items-center"
+                  >
+                    <ProfileAvatar
+                      src={person.photo}
+                      name={person.name}
+                      tone="blue"
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900 dark:text-white">{person.name || "Unnamed practitioner"}</p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{person.identityNumber || person.id} · {person.role} · {person.department || "Department not set"}</p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{person.shift || "Shift not specified"}{person.phone ? ` · ${person.phone}` : ""}</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {person.name || "Unnamed practitioner"}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {person.identityNumber || person.id} · {person.role} ·{" "}
+                        {person.department || "Department not set"}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {person.shift || "Shift not specified"}
+                        {person.phone ? ` · ${person.phone}` : ""}
+                      </p>
                     </div>
-                    <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${person.availability === "On Duty" ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"}`}>{person.availability || "Available"}</span>
+                    <span
+                      className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${person.availability === "On Duty" ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"}`}
+                    >
+                      {person.availability || "Available"}
+                    </span>
                   </div>
                 ))}
               </div>
             ) : (
               <EmptyMetricState message="No available doctors or surgeons were found." />
             )
-          ) : (
-            cases.length ? (
-              <div className="space-y-3">
-                {cases.map((item) => (
-                  <div key={item.id} className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-700 sm:flex-row sm:items-center">
-                    <ProfileAvatar src={getLinkedPatient(patients, item)?.profilePicture} name={item.patient} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-slate-900 dark:text-white">{item.patient}</p>
-                        <PriorityBadge priority={item.priority} />
-                        <StatusBadge status={item.status} />
-                      </div>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{item.id} · {item.patientId} · {item.department}</p>
-                      <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{item.complaint}</p>
+          ) : cases.length ? (
+            <div className="space-y-3">
+              {cases.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 dark:border-slate-700 sm:flex-row sm:items-center"
+                >
+                  <ProfileAvatar
+                    src={getLinkedPatient(patients, item)?.profilePicture}
+                    name={item.patient}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {item.patient}
+                      </p>
+                      <PriorityBadge priority={item.priority} />
+                      <StatusBadge status={item.status} />
                     </div>
-                    <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
-                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Waiting {formatWaitTime(item.currentWaitMinutes)}</span>
-                      <button type="button" onClick={() => onReview(item)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-800 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"><Eye size={14} /> Review case</button>
-                    </div>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      {item.id} · {item.patientId} · {item.department}
+                    </p>
+                    <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-300">
+                      {item.complaint}
+                    </p>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyMetricState message={type === "longWait" ? "There are no active cases waiting 30 minutes or longer." : "There are no active triage cases right now."} />
-            )
+                  <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Waiting {formatWaitTime(item.currentWaitMinutes)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onReview(item)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-800 dark:hover:bg-teal-500/10 dark:hover:text-teal-300"
+                    >
+                      <Eye size={14} /> Review case
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyMetricState
+              message={
+                type === "longWait"
+                  ? "There are no active cases waiting 30 minutes or longer."
+                  : "There are no active triage cases right now."
+              }
+            />
           )}
         </div>
-        <div className="border-t border-slate-100 px-5 py-3 text-[10px] text-slate-400 dark:border-slate-700">Demonstration data only · Not for clinical decision-making</div>
+        <div className="border-t border-slate-100 px-5 py-3 text-[10px] text-slate-400 dark:border-slate-700">
+          Demonstration data only · Not for clinical decision-making
+        </div>
       </div>
     </div>
   );
@@ -1059,8 +1237,12 @@ function EmptyMetricState({ message }) {
   return (
     <div className="rounded-xl border border-dashed border-slate-200 px-5 py-12 text-center dark:border-slate-700">
       <ClipboardList size={25} className="mx-auto text-slate-400" />
-      <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-white">Nothing to display</p>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{message}</p>
+      <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-white">
+        Nothing to display
+      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        {message}
+      </p>
     </div>
   );
 }
@@ -1168,49 +1350,80 @@ export default function Triage() {
     (item) => item.status === "Completed",
   ).length;
 
-  const activeCasesWithWait = useMemo(() => cases
-    .filter((item) => item.status !== "Completed")
-    .map((item) => ({ ...item, currentWaitMinutes: getCaseWaitMinutes(item, clock) }))
-    .sort((a, b) => b.currentWaitMinutes - a.currentWaitMinutes), [cases, clock]);
+  const activeCasesWithWait = useMemo(
+    () =>
+      cases
+        .filter((item) => item.status !== "Completed")
+        .map((item) => ({
+          ...item,
+          currentWaitMinutes: getCaseWaitMinutes(item, clock),
+        }))
+        .sort((a, b) => b.currentWaitMinutes - a.currentWaitMinutes),
+    [cases, clock],
+  );
 
   const averageActiveWait = activeCasesWithWait.length
-    ? Math.round(activeCasesWithWait.reduce((total, item) => total + item.currentWaitMinutes, 0) / activeCasesWithWait.length)
+    ? Math.round(
+        activeCasesWithWait.reduce(
+          (total, item) => total + item.currentWaitMinutes,
+          0,
+        ) / activeCasesWithWait.length,
+      )
     : 0;
 
-  const longWaitingCases = activeCasesWithWait.filter((item) => item.currentWaitMinutes >= 30);
-  const availablePractitioners = staff.filter((person) =>
-    ["Doctor", "Surgeon"].includes(person.role) && person.availability !== "Off Duty"
+  const longWaitingCases = activeCasesWithWait.filter(
+    (item) => item.currentWaitMinutes >= 30,
+  );
+  const availablePractitioners = staff.filter(
+    (person) =>
+      ["Doctor", "Surgeon"].includes(person.role) &&
+      person.availability !== "Off Duty",
   );
 
   const filteredCases = useMemo(() => {
-    return cases.filter((item) => {
-      const query = search.toLowerCase().trim();
+    return cases
+      .filter((item) => {
+        const query = search.toLowerCase().trim();
 
-      const matchesSearch =
-        !query ||
-        item.patient?.toLowerCase().includes(query) ||
-        item.patientId?.toLowerCase().includes(query) ||
-        item.id?.toLowerCase().includes(query) ||
-        item.complaint?.toLowerCase().includes(query) ||
-        item.department?.toLowerCase().includes(query);
+        const matchesSearch =
+          !query ||
+          item.patient?.toLowerCase().includes(query) ||
+          item.patientId?.toLowerCase().includes(query) ||
+          item.id?.toLowerCase().includes(query) ||
+          item.complaint?.toLowerCase().includes(query) ||
+          item.department?.toLowerCase().includes(query);
 
-      const matchesPriority =
-        priorityFilter === "All" || item.priority === priorityFilter;
+        const matchesPriority =
+          priorityFilter === "All" || item.priority === priorityFilter;
 
-      const matchesStatus =
-        statusFilter === "All" || item.status === statusFilter;
-      const matchesDepartment =
-        departmentFilter === "All" || item.department === departmentFilter;
+        const matchesStatus =
+          statusFilter === "All" || item.status === statusFilter;
+        const matchesDepartment =
+          departmentFilter === "All" || item.department === departmentFilter;
 
-      return matchesSearch && matchesPriority && matchesStatus && matchesDepartment;
-    }).sort((a, b) => {
-      if (sortBy === "wait") return getCaseWaitMinutes(b, clock) - getCaseWaitMinutes(a, clock);
-      if (sortBy === "arrival") return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-      if (sortBy === "name") return (a.patient || "").localeCompare(b.patient || "");
-      const rank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
-      return (rank[a.priority] ?? 4) - (rank[b.priority] ?? 4);
-    });
-  }, [cases, search, priorityFilter, statusFilter, departmentFilter, sortBy, clock]);
+        return (
+          matchesSearch && matchesPriority && matchesStatus && matchesDepartment
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === "wait")
+          return getCaseWaitMinutes(b, clock) - getCaseWaitMinutes(a, clock);
+        if (sortBy === "arrival")
+          return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+        if (sortBy === "name")
+          return (a.patient || "").localeCompare(b.patient || "");
+        const rank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+        return (rank[a.priority] ?? 4) - (rank[b.priority] ?? 4);
+      });
+  }, [
+    cases,
+    search,
+    priorityFilter,
+    statusFilter,
+    departmentFilter,
+    sortBy,
+    clock,
+  ]);
 
   // Create a triage case from an existing Patient Registry record.
   const addTriageCase = (data) => {
@@ -1239,16 +1452,18 @@ export default function Triage() {
       assignedPractitionerId: "",
       assignedPractitionerName: "",
       createdAt: new Date().toISOString(),
-      assessmentHistory: [{
-        timestamp: new Date().toISOString(),
-        kind: "Initial assessment",
-        priority: data.priority,
-        status: data.status,
-        department: data.department || patient.department || "Emergency",
-        complaint: data.complaint,
-        assignedPractitionerName: "",
-        vitals: { ...emptyVitals },
-      }],
+      assessmentHistory: [
+        {
+          timestamp: new Date().toISOString(),
+          kind: "Initial assessment",
+          priority: data.priority,
+          status: data.status,
+          department: data.department || patient.department || "Emergency",
+          complaint: data.complaint,
+          assignedPractitionerName: "",
+          vitals: { ...emptyVitals },
+        },
+      ],
     };
 
     const updatedCases = [newCase, ...cases];
@@ -1303,7 +1518,8 @@ export default function Triage() {
                 status: updatedCase.status,
                 department: updatedCase.department,
                 complaint: updatedCase.complaint,
-                assignedPractitionerName: updatedCase.assignedPractitionerName || "",
+                assignedPractitionerName:
+                  updatedCase.assignedPractitionerName || "",
                 vitals: { ...updatedCase.vitals },
                 notes: updatedCase.notes || "",
               },
@@ -1315,6 +1531,66 @@ export default function Triage() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedCases));
       setCases(updatedCases);
+
+      // Keep the Patient Registry as the source of truth for patient status.
+      // Completing triage is not the same as discharging a patient.
+      const patientStatusByTriageStatus = {
+        Waiting: "Admitted",
+        "In Progress": "Under Treatment",
+      };
+      const nextPatientStatus = patientStatusByTriageStatus[updatedCase.status];
+
+      if (updatedCase.patientId && nextPatientStatus) {
+        const storedPatients = readStorage(PATIENT_STORAGE_KEY, []);
+        let patientChanged = false;
+
+        const syncedPatients = storedPatients.map((patient) => {
+          if (patient.id !== updatedCase.patientId) return patient;
+          if (patient.status === nextPatientStatus) return patient;
+
+          patientChanged = true;
+          const oldPatientStatus = patient.status || "Admitted";
+          const historyEntry = {
+            id: `triage-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            action: "Patient status updated from Triage",
+            details: `${oldPatientStatus} → ${nextPatientStatus} (Triage: ${updatedCase.status})`,
+            date: new Date().toLocaleDateString(),
+            timestamp: new Date().toISOString(),
+          };
+
+          return {
+            ...patient,
+            status: nextPatientStatus,
+            activityHistory: [
+              historyEntry,
+              ...(Array.isArray(patient.activityHistory)
+                ? patient.activityHistory
+                : []),
+            ],
+          };
+        });
+
+        if (patientChanged) {
+          localStorage.setItem(
+            PATIENT_STORAGE_KEY,
+            JSON.stringify(syncedPatients),
+          );
+          setPatients(syncedPatients);
+          logActivity({
+            type: "PATIENT_STATUS_CHANGED",
+            description: `Patient status updated to ${nextPatientStatus} from Triage for ${updatedCase.patient}`,
+            entityType: "patient",
+            entityId: updatedCase.patientId,
+            entityName: updatedCase.patient,
+            patientId: updatedCase.patientId,
+            patientName: updatedCase.patient,
+            details: {
+              triageStatus: updatedCase.status,
+              newPatientStatus: nextPatientStatus,
+            },
+          });
+        }
+      }
 
       if (previousCase.priority !== updatedCase.priority) {
         logActivity({
@@ -1367,7 +1643,10 @@ export default function Triage() {
         });
       }
 
-      if (previousCase.assignedPractitionerId !== updatedCase.assignedPractitionerId) {
+      if (
+        previousCase.assignedPractitionerId !==
+        updatedCase.assignedPractitionerId
+      ) {
         logActivity({
           type: "TRIAGE_PRACTITIONER_ASSIGNED",
           description: updatedCase.assignedPractitionerName
@@ -1426,7 +1705,10 @@ export default function Triage() {
   };
 
   const hasActiveFilters =
-    search !== "" || priorityFilter !== "All" || statusFilter !== "All" || departmentFilter !== "All";
+    search !== "" ||
+    priorityFilter !== "All" ||
+    statusFilter !== "All" ||
+    departmentFilter !== "All";
 
   const patientsWithoutActiveCases = patients.filter(
     (patient) => getActiveCasesForPatient(cases, patient.id).length === 0,
@@ -1617,7 +1899,17 @@ export default function Triage() {
             };
 
             return (
-              <button key={priority} type="button" onClick={() => { setPriorityFilter(priorityFilter === priority ? "All" : priority); setShowFilters(true); }} className={`rounded-xl p-2 text-left transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:hover:bg-white/5 ${priorityFilter === priority ? "bg-teal-50 ring-1 ring-teal-200 dark:bg-teal-500/10 dark:ring-teal-900" : ""}`}>
+              <button
+                key={priority}
+                type="button"
+                onClick={() => {
+                  setPriorityFilter(
+                    priorityFilter === priority ? "All" : priority,
+                  );
+                  setShowFilters(true);
+                }}
+                className={`rounded-xl p-2 text-left transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500/30 dark:hover:bg-white/5 ${priorityFilter === priority ? "bg-teal-50 ring-1 ring-teal-200 dark:bg-teal-500/10 dark:ring-teal-900" : ""}`}
+              >
                 <div className="mb-2 flex items-center justify-between">
                   <PriorityBadge priority={priority} />
 
@@ -1739,15 +2031,34 @@ export default function Triage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">Department</label>
-              <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className={inputClass}>
+              <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Department
+              </label>
+              <select
+                value={departmentFilter}
+                onChange={(event) => setDepartmentFilter(event.target.value)}
+                className={inputClass}
+              >
                 <option value="All">All Departments</option>
-                {[...new Set([...departments, ...cases.map((item) => item.department).filter(Boolean)])].map((department) => <option key={department}>{department}</option>)}
+                {[
+                  ...new Set([
+                    ...departments,
+                    ...cases.map((item) => item.department).filter(Boolean),
+                  ]),
+                ].map((department) => (
+                  <option key={department}>{department}</option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">Sort Queue By</label>
-              <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} className={inputClass}>
+              <label className="mb-2 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Sort Queue By
+              </label>
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                className={inputClass}
+              >
                 <option value="priority">Priority (highest first)</option>
                 <option value="wait">Longest waiting</option>
                 <option value="arrival">Oldest arrival</option>
@@ -1800,7 +2111,10 @@ export default function Triage() {
                 >
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <ProfileAvatar src={getLinkedPatient(patients, item)?.profilePicture} name={item.patient} />
+                      <ProfileAvatar
+                        src={getLinkedPatient(patients, item)?.profilePicture}
+                        name={item.patient}
+                      />
 
                       <div>
                         <p className="whitespace-nowrap text-sm font-semibold text-slate-800 dark:text-white">
@@ -1824,15 +2138,28 @@ export default function Triage() {
                     <span className="whitespace-nowrap text-xs font-medium text-slate-600 dark:text-slate-300">
                       {item.department}
                     </span>
-                    {item.assignedPractitionerName && (() => {
-                      const assignedPerson = staff.find((person) => person.id === item.assignedPractitionerId || person.identityNumber === item.assignedPractitionerId);
-                      return (
-                        <div className="mt-1 flex items-center gap-1.5 text-[10px] text-teal-600 dark:text-teal-400">
-                          <ProfileAvatar src={assignedPerson?.photo} name={item.assignedPractitionerName} size="sm" tone="blue" />
-                          <span>Assigned: {item.assignedPractitionerName}</span>
-                        </div>
-                      );
-                    })()}
+                    {item.assignedPractitionerName &&
+                      (() => {
+                        const assignedPerson = staff.find(
+                          (person) =>
+                            person.id === item.assignedPractitionerId ||
+                            person.identityNumber ===
+                              item.assignedPractitionerId,
+                        );
+                        return (
+                          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-teal-600 dark:text-teal-400">
+                            <ProfileAvatar
+                              src={assignedPerson?.photo}
+                              name={item.assignedPractitionerName}
+                              size="sm"
+                              tone="blue"
+                            />
+                            <span>
+                              Assigned: {item.assignedPractitionerName}
+                            </span>
+                          </div>
+                        );
+                      })()}
                   </td>
 
                   <td className="px-5 py-4">
@@ -1848,8 +2175,19 @@ export default function Triage() {
                       <Clock3 size={14} />
                       {item.arrivalTime}
                     </div>
-                    {item.status !== "Completed" && getCaseWaitMinutes(item, clock) >= 30 && <p className="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">Overdue · {formatWaitTime(getCaseWaitMinutes(item, clock))}</p>}
-                    {item.status !== "Completed" && getCaseWaitMinutes(item, clock) < 30 && <p className="mt-1 text-[10px] text-slate-400">Wait {formatWaitTime(getCaseWaitMinutes(item, clock))}</p>}
+                    {item.status !== "Completed" &&
+                      getCaseWaitMinutes(item, clock) >= 30 && (
+                        <p className="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                          Overdue ·{" "}
+                          {formatWaitTime(getCaseWaitMinutes(item, clock))}
+                        </p>
+                      )}
+                    {item.status !== "Completed" &&
+                      getCaseWaitMinutes(item, clock) < 30 && (
+                        <p className="mt-1 text-[10px] text-slate-400">
+                          Wait {formatWaitTime(getCaseWaitMinutes(item, clock))}
+                        </p>
+                      )}
                   </td>
 
                   <td className="px-5 py-4">
@@ -1908,7 +2246,9 @@ export default function Triage() {
       {metricModal && (
         <MetricDetailsModal
           type={metricModal}
-          cases={metricModal === "longWait" ? longWaitingCases : activeCasesWithWait}
+          cases={
+            metricModal === "longWait" ? longWaitingCases : activeCasesWithWait
+          }
           practitioners={availablePractitioners}
           patients={patients}
           onClose={() => setMetricModal(null)}
