@@ -229,11 +229,18 @@ function ProfileAvatar({ src, name, size = "md", tone = "teal" }) {
   );
 }
 
+function matchesPatientReference(patient, patientReference) {
+  if (!patient || !patientReference) return false;
+
+  return (
+    patient.id === patientReference ||
+    patient.identityNumber === patientReference
+  );
+}
+
 function getLinkedPatient(patients, item) {
-  return patients.find(
-    (patient) =>
-      patient.id === item?.patientId ||
-      patient.identityNumber === item?.patientId,
+  return patients.find((patient) =>
+    matchesPatientReference(patient, item?.patientId),
   );
 }
 
@@ -280,9 +287,11 @@ function formatWaitTime(minutes) {
   return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
 }
 
-function getActiveCasesForPatient(caseList, patientId) {
+function getActiveCasesForPatient(caseList, patient) {
   return caseList.filter(
-    (item) => item.patientId === patientId && item.status !== "Completed",
+    (item) =>
+      matchesPatientReference(patient, item.patientId) &&
+      item.status !== "Completed",
   );
 }
 
@@ -394,7 +403,7 @@ function AddTriageModal({ patients, cases, onClose, onSave }) {
   const [error, setError] = useState("");
 
   const eligiblePatients = patients.filter((patient) => {
-    return getActiveCasesForPatient(cases, patient.id).length === 0;
+    return getActiveCasesForPatient(cases, patient).length === 0;
   });
 
   const selectedPatient = eligiblePatients.find(
@@ -1300,7 +1309,9 @@ export default function Triage() {
       let changed = false;
 
       const updated = previous.map((item) => {
-        const patient = patients.find((p) => p.id === item.patientId);
+        const patient = patients.find((p) =>
+          matchesPatientReference(p, item.patientId),
+        );
 
         if (!patient) return item;
 
@@ -1429,7 +1440,7 @@ export default function Triage() {
   const addTriageCase = (data) => {
     const patient = data.patient;
 
-    if (getActiveCasesForPatient(cases, patient.id).length > 0) {
+    if (getActiveCasesForPatient(cases, patient).length > 0) {
       alert("This patient already has an active triage case.");
       return;
     }
@@ -1545,7 +1556,8 @@ export default function Triage() {
         let patientChanged = false;
 
         const syncedPatients = storedPatients.map((patient) => {
-          if (patient.id !== updatedCase.patientId) return patient;
+          if (!matchesPatientReference(patient, updatedCase.patientId))
+            return patient;
           if (patient.status === nextPatientStatus) return patient;
 
           patientChanged = true;
@@ -1711,7 +1723,7 @@ export default function Triage() {
     departmentFilter !== "All";
 
   const patientsWithoutActiveCases = patients.filter(
-    (patient) => getActiveCasesForPatient(cases, patient.id).length === 0,
+    (patient) => getActiveCasesForPatient(cases, patient).length === 0,
   ).length;
 
   return (
